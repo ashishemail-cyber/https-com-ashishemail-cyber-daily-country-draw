@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Country Drawing Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f5f5f5;
+    }
+    h1 {
+      margin-top: 20px;
+    }
+    #country {
+      font-size: 1.5em;
+      font-weight: bold;
+      margin: 10px 0 20px;
+    }
+    canvas {
+      border: 2px solid #333;
+      border-radius: 8px;
+      background: #fff;
+      cursor: crosshair;
+    }
+    .controls {
+      margin-top: 15px;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #4CAF50;
+      color: white;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌍 Daily Country Drawing Game</h1>
+  <div id="country"></div>
+  <canvas id="drawCanvas" width="600" height="400"></canvas>
+  <div class="controls">
+    <button onclick="clearCanvas()">Clear</button>
+    <button onclick="saveDrawing()">Save</button>
+  </div>
+
+  <script>
+    // List of countries (you can add more)
+    const countries = [
+      "Argentina", "Brazil", "Canada", "China", "Egypt", "France", "Germany",
+      "India", "Italy", "Japan", "Kenya", "Mexico", "Nigeria", "Russia",
+      "South Africa", "Spain", "Sweden", "Turkey", "United Kingdom", "United States"
+    ];
+
+    // Get today's index based on date
+    function getCountryOfTheDay() {
+      const today = new Date();
+      const dayOfYear = Math.floor(
+        (today - new Date(today.getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24
+      );
+      return countries[dayOfYear % countries.length];
+    }
+
+    // Show today's country
+    document.getElementById("country").innerText =
+      "Today's country: " + getCountryOfTheDay();
+
+    // Drawing logic
+    const canvas = document.getElementById("drawCanvas");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+
+    canvas.addEventListener("mousedown", () => (drawing = true));
+    canvas.addEventListener("mouseup", () => (drawing = false));
+    canvas.addEventListener("mouseout", () => (drawing = false));
+    canvas.addEventListener("mousemove", draw);
+
+    function draw(event) {
+      if (!drawing) return;
+      ctx.fillStyle = "#000";
+      ctx.beginPath();
+      ctx.arc(event.offsetX, event.offsetY, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function saveDrawing() {
+      const link = document.createElement("a");
+      link.download = "drawing.png";
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+  </script>
+</body>
+</html>
